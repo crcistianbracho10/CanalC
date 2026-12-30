@@ -108,8 +108,9 @@ export default function handler(req, res) {
   ahoraVE.setHours(0, 0, 0, 0);
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<!DOCTYPE tv SYSTEM "xmltv.dtd">\n`;
   xml += `<tv generator-info-name="Canal C del Zulia EPG Semanal" generator-info-url="https://canalc.vercel.app" source-info-name="Canal C del Zulia">\n`;
-  xml += `  <channel id="canalc.zulia">\n`;
+  xml += `  <channel id="CanalC.ve">\n`;
   xml += `    <display-name lang="es">Canal C del Zulia</display-name>\n`;
   xml += `    <icon src="https://i.postimg.cc/mrp5CGmj/Canal-C-del-Zulia-online.png" />\n`;
   xml += `    <url>https://canalc.vercel.app</url>\n`;
@@ -131,7 +132,7 @@ export default function handler(req, res) {
       const startStr = formatDateXML(fechaDia, p.inicio);
       const stopStr = formatDateXML(fechaDia, p.fin);
 
-      xml += `  <programme start="${startStr}" stop="${stopStr}" channel="canalc.zulia">\n`;
+      xml += `  <programme start="${startStr}" stop="${stopStr}" channel="CanalC.ve">\n`;
       xml += `    <title lang="es">${escapeXML(p.titulo)}</title>\n`;
       xml += `    <desc lang="es">${escapeXML(p.desc)}</desc>\n`;
       if (p.categoria) {
@@ -147,4 +148,3 @@ export default function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate");
   res.status(200).send(xml);
 }
- 
