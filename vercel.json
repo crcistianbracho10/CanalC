@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/epg.xml",
+      "destination": "/api/epg"
+    }
+  ]
+}
