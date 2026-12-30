@@ -109,37 +109,32 @@ export default function handler(req, res) {
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
   xml += `<!DOCTYPE tv SYSTEM "xmltv.dtd">\n`;
-  xml += `<tv generator-info-name="Canal C del Zulia EPG Semanal" generator-info-url="https://canalc.vercel.app" source-info-name="Canal C del Zulia">\n`;
+  xml += `<tv generator-info-name="Canal C del Zulia EPG Diario" generator-info-url="https://canalc.vercel.app" source-info-name="Canal C del Zulia">\n`;
   xml += `  <channel id="CanalCdelZulia.ve@HD">\n`;
   xml += `    <display-name lang="es">Canal C del Zulia</display-name>\n`;
   xml += `    <icon src="https://i.postimg.cc/mrp5CGmj/Canal-C-del-Zulia-online.png" />\n`;
   xml += `    <url>https://canalc.vercel.app</url>\n`;
   xml += `  </channel>\n\n`;
 
-  // Genera los próximos 7 días: si existe fecha exacta, usa esa y NO repite el día normal
-  for (let i = 0; i < 7; i++) {
-    const fechaDia = new Date(ahoraVE);
-    fechaDia.setDate(ahoraVE.getDate() + i);
+  // Solo el día actual (24 horas): se rota automáticamente cada día en hora de Venezuela
+  const claveFecha = formatISOFecha(ahoraVE);
+  const nombreDia = diasSemana[ahoraVE.getDay()];
 
-    const claveFecha = formatISOFecha(fechaDia);
-    const nombreDia = diasSemana[fechaDia.getDay()];
+  const programasDelDia = Object.prototype.hasOwnProperty.call(programacionPorFecha, claveFecha)
+    ? programacionPorFecha[claveFecha]
+    : (programacionSemanal[nombreDia] || []);
 
-    const programasDelDia = Object.prototype.hasOwnProperty.call(programacionPorFecha, claveFecha)
-      ? programacionPorFecha[claveFecha]
-      : (programacionSemanal[nombreDia] || []);
+  for (const p of programasDelDia) {
+    const startStr = formatDateXML(ahoraVE, p.inicio);
+    const stopStr = formatDateXML(ahoraVE, p.fin);
 
-    for (const p of programasDelDia) {
-      const startStr = formatDateXML(fechaDia, p.inicio);
-      const stopStr = formatDateXML(fechaDia, p.fin);
-
-      xml += `  <programme start="${startStr}" stop="${stopStr}" channel="CanalCdelZulia.ve@HD">\n`;
-      xml += `    <title lang="es">${escapeXML(p.titulo)}</title>\n`;
-      xml += `    <desc lang="es">${escapeXML(p.desc)}</desc>\n`;
-      if (p.categoria) {
-        xml += `    <category lang="es">${escapeXML(p.categoria)}</category>\n`;
-      }
-      xml += `  </programme>\n`;
+    xml += `  <programme start="${startStr}" stop="${stopStr}" channel="CanalCdelZulia.ve@HD">\n`;
+    xml += `    <title lang="es">${escapeXML(p.titulo)}</title>\n`;
+    xml += `    <desc lang="es">${escapeXML(p.desc)}</desc>\n`;
+    if (p.categoria) {
+      xml += `    <category lang="es">${escapeXML(p.categoria)}</category>\n`;
     }
+    xml += `  </programme>\n`;
   }
 
   xml += `</tv>`;
