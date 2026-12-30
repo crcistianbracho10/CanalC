@@ -10,7 +10,7 @@ export default function handler(req, res) {
 
   // ====================================================================
   // 1. FECHAS EXACTAS (PRIORIDAD MÁXIMA - NO SE REPITE EL DÍA NORMAL)
-  // Usa el formato "2026-12-31" (ejemplo: "2026-12-31")
+  // Usa el formato "YYYY-MM-DD" (ejemplo: "2026-12-31")
   // ====================================================================
   const programacionPorFecha = {
     "2026-12-31": [
@@ -46,11 +46,11 @@ export default function handler(req, res) {
     jueves: [...parrillaDiariaEstandar],
     viernes: [...parrillaDiariaEstandar],
     sabado: [
-      { inicio: "00:00", fin: "04:00", titulo: "Retransmisión Señal", desc: "Programación especial nocturna.", categoria: "Nocturno" },
+      { inicio: "00:00", fin: "04:00", titulo: "Retransmisión Señal TVES", desc: "Programación especial nocturna.", categoria: "Nocturno" },
       { inicio: "04:00", fin: "24:00", titulo: "Programación de Fin de Semana", desc: "Espacio de continuidad y retransmisiones especiales.", categoria: "Variedades" }
     ],
     domingo: [
-      { inicio: "00:00", fin: "04:00", titulo: "Retransmisión Señal", desc: "Programación especial nocturna.", categoria: "Nocturno" },
+      { inicio: "00:00", fin: "04:00", titulo: "Retransmisión Señal TVES", desc: "Programación especial nocturna.", categoria: "Nocturno" },
       { inicio: "04:00", fin: "24:00", titulo: "Programación de Fin de Semana", desc: "Espacio de continuidad y retransmisiones especiales.", categoria: "Variedades" }
     ]
   };
