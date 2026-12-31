@@ -20,7 +20,7 @@ export default function handler(req, res) {
       { inicio: "12:00", fin: "15:00", titulo: "especial", desc: ".", categoria: "películas" },
       { inicio: "15:00", fin: "19:00", titulo: "Evento Gaitero", desc: "Lo mejor del año en Canal C del Zulia.", categoria: "Especial" },
       { inicio: "19:00", fin: "19:30", titulo: "Especial del canal", desc: "Transmisión especial de cierre de año.", categoria: "Especial" },
-      { inicio: "19:30", fin: "00:00", titulo: "Cine C", desc: "Especial de cine para despedir el año y recibir el 2027.", categoria: "películas" }
+      { inicio: "19:30", fin: "24:00", titulo: "Cine C", desc: "Especial de cine para despedir el año y recibir el 2027.", categoria: "películas" }
     ]
   };
 
