@@ -14,11 +14,14 @@ export default function handler(req, res) {
   // ====================================================================
   const programacionPorFecha = {
     "2026-12-31": [
-      { inicio: "00:00", fin: "08:00", titulo: "Especial de Fin de Año - Madrugada", desc: "Selección musical y especiales de fin de año.", categoria: "Especial" },
-      { inicio: "08:00", fin: "12:00", titulo: "Especial de Fin de Año - Mañana", desc: "Programación especial de despedida del año.", categoria: "Especial" },
-      { inicio: "12:00", fin: "18:00", titulo: "Especial de Fin de Año - Tarde", desc: "Lo mejor del año en Canal C del Zulia.", categoria: "Especial" },
-      { inicio: "18:00", fin: "24:00", titulo: "Cuenta Regresiva y Fin de Año", desc: "Transmisión especial de cierre de año.", categoria: "Especial" }
-    ]
+      { inicio: "09:00", fin: "10:00", titulo: "películas", desc: ".", categoria: "películas" },
+      { inicio: "10:00", fin: "10:30", titulo: "magazine zuliano", desc: ".", categoria: "entrevista" },
+      { inicio: "10:30", fin: "12:00", titulo: "películas", desc: ".", categoria: "películas" },
+      { inicio: "12:00", fin: "15:00", titulo: "especial", desc: ".", categoria: "películas" },
+      { inicio: "15:00", fin: "19:00", titulo: "Evento Gaitero", desc: "Lo mejor del año en Canal C del Zulia.", categoria: "Especial" },
+      { inicio: "19:00", fin: "19:30", titulo: "Especial del canal", desc: "Transmisión especial de cierre de año.", categoria: "Especial" }
+      { inicio: "19:30", fin: "00:00", titulo: "Cine C", desc: "cine especial año.", categoria: "películas" }
+   ]
   };
 
   // ====================================================================
