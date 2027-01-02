@@ -215,6 +215,7 @@
     let artInstance = null;
     let hlsInstance = null;
     let bufferInterval = null;
+    let syncWatchInterval = null;
     let audioCtx = null;
     let gainNode = null;
     let sourceNode = null;
@@ -249,8 +250,49 @@
       }
     }
 
+    function detenerVigilaSincronia() {
+      if (syncWatchInterval) {
+        clearInterval(syncWatchInterval);
+        syncWatchInterval = null;
+      }
+    }
+
+    function obtenerPosicionEnVivo(videoEl) {
+      if (hlsInstance && typeof hlsInstance.liveSyncPosition === 'number' && !Number.isNaN(hlsInstance.liveSyncPosition)) {
+        return hlsInstance.liveSyncPosition;
+      }
+      if (videoEl && videoEl.buffered && videoEl.buffered.length > 0) {
+        return videoEl.buffered.end(videoEl.buffered.length - 1);
+      }
+      return null;
+    }
+
+    function saltarAlVivo(videoEl, auto = false) {
+      if (!videoEl) return;
+      const targetPos = obtenerPosicionEnVivo(videoEl);
+      if (typeof targetPos === 'number' && !Number.isNaN(targetPos) && targetPos > 0) {
+        const diferencia = Math.abs(targetPos - (videoEl.currentTime || 0));
+        if (!auto || diferencia > 12) {
+          videoEl.currentTime = Math.max(0, targetPos - 0.5);
+          if (videoEl.paused) {
+            videoEl.play().catch(() => {});
+          }
+        }
+      }
+    }
+
+    function iniciarVigilaSincronia(videoEl) {
+      detenerVigilaSincronia();
+      // Revisa cada 5s si se atrasa más de 12s respecto al punto en vivo
+      syncWatchInterval = setInterval(() => {
+        if (!videoEl || videoEl.paused || videoEl.seeking) return;
+        saltarAlVivo(videoEl, true);
+      }, 5000);
+    }
+
     async function limpiarReproductores() {
       detenerMonitorBuffer();
+      detenerVigilaSincronia();
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
@@ -313,7 +355,7 @@
       if (bodyEl) {
         bodyEl.innerHTML = `
           <div>Buffer adelante: <strong>${secAhead.toFixed(1)} s</strong></div>
-          <div>Latencia estimada: <strong>${latenciaLive}</strong></div>
+          <div>Retraso / Latencia: <strong>${latenciaLive}</strong></div>
           <div>Calidad: <strong>${resolucion}</strong> (${bitrate})</div>
           <div>Estado: <strong>${videoEl.paused ? 'Pausado' : (videoEl.readyState >= 3 ? 'Fluido' : 'Cargando')}</strong></div>
         `;
@@ -386,15 +428,17 @@
               if (Hls.isSupported()) {
                 hlsInstance = new Hls({
                   liveSyncDurationCount: 3,
-                  liveMaxLatencyDurationCount: 10,
+                  liveMaxLatencyDurationCount: 6,
                   enableWorker: true
                 });
                 hlsInstance.loadSource(url);
                 hlsInstance.attachMedia(video);
                 hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
                   video.play().catch(() => {});
+                  iniciarVigilaSincronia(video);
                 });
                 art.on('destroy', () => {
+                  detenerVigilaSincronia();
                   if (hlsInstance) {
                     hlsInstance.destroy();
                     hlsInstance = null;
@@ -404,11 +448,25 @@
                 video.src = url;
                 video.addEventListener('loadedmetadata', () => {
                   video.play().catch(() => {});
+                  iniciarVigilaSincronia(video);
                 });
               }
             }
           },
           settings: [
+            {
+              html: 'Sincronía con la señal',
+              width: 240,
+              selector: [
+                { html: 'Ir al vivo ahora', value: 'sync_now', default: true }
+              ],
+              onSelect: function () {
+                if (artInstance && artInstance.video) {
+                  saltarAlVivo(artInstance.video, false);
+                }
+                return 'Ir al vivo ahora';
+              }
+            },
             {
               html: 'Formato de pantalla',
               width: 240,
@@ -601,3 +659,4 @@
   </script>
 </body>
 </html>
+ 
